@@ -22,7 +22,7 @@ export class Mercado implements OnInit {
   ngOnInit(){this.cargar();}
   async ejecutar(fn:()=>Promise<void>){if(this.ocupado())return;this.ocupado.set(true);this.error.set('');this.mensaje.set('');try{await fn();}catch(e){this.error.set(e instanceof Error?e.message:'Error inesperado');}finally{this.ocupado.set(false);}}
   async cargar(){await this.ejecutar(async()=>{
-    if(['ofertas','vender'].includes(this.vista)){this.categorias.set(await this.api.llamar('/categorias'));this.productos.set(await this.api.llamar(this.vista==='vender'?'/mis-productos':'/productos'));}
+    if(['ofertas','publicar-producto'].includes(this.vista)){this.categorias.set(await this.api.llamar('/categorias'));this.productos.set(await this.api.llamar(this.vista==='publicar-producto'?'/mis-productos':'/productos'));}
     if(this.vista==='planes')this.planes.set(await this.api.llamar('/planes'));
     if(this.vista==='carrito'){this.items.set(await this.api.llamar('/carrito'));this.pedidos.set(await this.api.llamar('/pedidos'));}
     if(this.vista==='subastas')this.subastas.set(await this.api.llamar('/subastas'));

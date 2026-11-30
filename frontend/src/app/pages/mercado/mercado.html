@@ -28,8 +28,12 @@
       </div>
     }
     @case('vender'){
-      <h1>Tu negocio crece aquí.</h1><p class="lead">Registra tu tienda y envía tus productos a revisión.</p>
-      <details class="panel" open><summary>1. Datos de tu tienda</summary><form class="form" (ngSubmit)="guardarTienda()">
+      <h1>Tu negocio crece aquí.</h1><p class="lead">Elige qué deseas hacer con tu negocio.</p>
+      <div class="cards"><article><h2>Crear mi tienda</h2><p>Registra los datos de tu negocio para empezar a vender.</p><a class="button" routerLink="/crear-tienda">Crear tienda</a></article><article><h2>Publicar un producto</h2><p>Envía un producto a revisión. Primero necesitas registrar tu tienda.</p><a class="button" routerLink="/publicar-producto">Publicar producto</a></article></div>
+    }
+    @case('crear-tienda'){
+      <h1>Crea tu tienda.</h1><p class="lead">Completa los datos de tu negocio.</p><a routerLink="/vender">← Volver a vender</a>
+      <details class="panel" open><summary>Datos de tu tienda</summary><form class="form" (ngSubmit)="guardarTienda()">
         <label>DNI<input name="dni" [(ngModel)]="tienda.dni" pattern="[0-9]{8}" maxlength="8" required></label>
         <label class="check"><input type="checkbox" name="consentimiento" [(ngModel)]="tienda.consentimiento" required>Autorizo consultar mi DNI para completar los datos de mi tienda.</label>
         <button type="button" class="secondary" [disabled]="ocupado()||!tienda.consentimiento" (click)="consultar()">Consultar DNI</button><p>{{identidad}}</p><small>La consulta completa los datos; no acredita por sí sola la identidad de quien se registra.</small>
@@ -39,7 +43,11 @@
         @if(ubicaciones().length){<small>Resultados de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</small>}
         <label>RUC para consulta comercial (opcional)<input name="ruc" [(ngModel)]="ruc" maxlength="11"></label><button type="button" class="secondary" [disabled]="ocupado()||!tienda.consentimiento" (click)="consultarRuc()">Consultar RUC</button><p>{{resultadoRuc()}}</p>
       </form></details>
-      <details class="panel" open><summary>2. Publica un producto</summary><form class="form" (ngSubmit)="publicar()">
+      <p><a class="button" routerLink="/publicar-producto">Ir a publicar un producto</a></p>
+    }
+    @case('publicar-producto'){
+      <h1>Publica un producto.</h1><p class="lead">Necesitas una tienda registrada para enviar una publicación a revisión.</p><a routerLink="/vender">← Volver a vender</a>
+      <details class="panel" open><summary>Datos del producto</summary><form class="form" (ngSubmit)="publicar()">
         <label>Título<input name="titulo" [(ngModel)]="producto.titulo" minlength="3" required></label><label>Descripción<textarea name="descripcion" [(ngModel)]="producto.descripcion" minlength="10" required></textarea></label>
         <label>Categoría<select name="categoria" [(ngModel)]="producto.id_categoria">@for(c of categorias();track c.id_categoria){<option [ngValue]="c.id_categoria">{{c.nombre}}</option>}</select></label>
         <label>Material<input name="material" [(ngModel)]="producto.material"></label><label>Condición<select name="condicion" [(ngModel)]="producto.condicion"><option>Nuevo</option><option>Como nuevo</option><option>Usado</option></select></label>

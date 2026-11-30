@@ -16,7 +16,7 @@ const accesoAdministrador: CanMatchFn = async () => {
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: 'inicio', loadComponent: () => import('./pages/home/home').then((module) => module.Home) },
-  ...['ofertas','planes','cuenta','vender','carrito','subastas','crece'].map(vista => ({path:vista,data:{vista},loadComponent:()=>import('./pages/mercado/mercado').then(m=>m.Mercado)})),
+  ...['ofertas','planes','cuenta','vender','crear-tienda','publicar-producto','carrito','subastas','crece'].map(vista => ({path:vista,data:{vista},loadComponent:()=>import('./pages/mercado/mercado').then(m=>m.Mercado)})),
   { path: 'admin', data: { vista: 'admin' }, canMatch: [accesoAdministrador], loadComponent: () => import('./pages/mercado/mercado').then(m => m.Mercado) },
   { path: '**', redirectTo: 'inicio' },
 ];
