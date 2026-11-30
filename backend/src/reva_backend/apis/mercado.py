@@ -168,7 +168,7 @@ def pedidos(u=Depends(usuario),db=Depends(conexion)):
 
 @router.get('/subastas')
 def subastas(db=Depends(conexion)):
-    return db.execute("SELECT s.*,p.titulo,t.distrito,(SELECT max(monto) FROM pujas WHERE id_subasta=s.id_subasta) AS ultima_puja FROM subastas s JOIN productos p USING(id_producto) JOIN tiendas t USING(id_tienda) JOIN usuarios u ON u.id_usuario=t.id_usuario WHERE p.estado='aprobado' AND u.activo ORDER BY s.cierre DESC LIMIT 200").fetchall()
+    return db.execute("SELECT s.*,p.titulo,t.distrito,(SELECT url FROM imagenes_producto i WHERE i.id_producto=p.id_producto ORDER BY i.id_imagen LIMIT 1) AS imagen,(SELECT max(monto) FROM pujas WHERE id_subasta=s.id_subasta) AS ultima_puja FROM subastas s JOIN productos p USING(id_producto) JOIN tiendas t USING(id_tienda) JOIN usuarios u ON u.id_usuario=t.id_usuario WHERE p.estado='aprobado' AND u.activo ORDER BY s.cierre DESC LIMIT 200").fetchall()
 
 @router.post('/subastas/{id_subasta}/pujas')
 def pujar(id_subasta:UUID,datos:Puja,u=Depends(usuario),db=Depends(conexion)):
