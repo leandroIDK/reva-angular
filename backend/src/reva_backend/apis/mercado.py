@@ -10,7 +10,7 @@ from reva_backend.database import conexion
 from reva_backend.repositories.mercado_repository import MercadoRepository
 from reva_backend.schemas.mercado import Acceso, Registro, Tienda, Producto, ItemCarrito, Pedido, Puja, Moderacion, EstadoCuenta, Reporte
 from reva_backend.schemas.mercado import Campana
-from reva_backend.services.integraciones_service import consultar_documento, geocodificar as buscar_direccion
+from reva_backend.services.integraciones_service import consultar_documento as consultar_documento_externo, geocodificar as buscar_direccion
 
 router = APIRouter(prefix='/api')
 
@@ -79,14 +79,14 @@ def activar(id_plan: str,u=Depends(usuario),db=Depends(conexion)):
 def consultar_documento(tipo: str,numero: str,consentimiento: bool=False,u=Depends(usuario)):
     exigir(consentimiento,'Se requiere consentimiento.')
     exigir(tipo in ('dni','ruc') and numero.isdecimal() and len(numero)==(8 if tipo=='dni' else 11),'Documento inválido')
-    datos=consultar_documento(tipo,numero)
+    datos=consultar_documento_externo(tipo,numero)
     permitidos=('dni','nombres','apellidoPaterno','apellidoMaterno') if tipo=='dni' else ('ruc','razonSocial','estado','condicion','direccion')
     return {k:datos.get(k) for k in permitidos}
 
 @router.post('/tienda')
 def tienda(datos:Tienda,u=Depends(usuario),db=Depends(conexion)):
     exigir(datos.consentimiento,'Acepta consultar tu documento.')
-    identidad = consultar_documento('dni',datos.dni)
+    identidad = consultar_documento_externo('dni',datos.dni)
     exigir(identidad.get('nombres'),'No se pudo validar el DNI.',422)
     db.execute("UPDATE usuarios SET dni=%s,nombres=%s,rol=CASE WHEN rol='administrador' THEN rol ELSE 'vendedor' END WHERE id_usuario=%s",(datos.dni,' '.join(str(identidad.get(k,'')) for k in ('nombres','apellidoPaterno','apellidoMaterno')),u['id_usuario']))
     return db.execute('INSERT INTO tiendas(id_usuario,nombre,distrito,direccion) VALUES (%s,%s,%s,%s) ON CONFLICT(id_usuario) DO UPDATE SET nombre=excluded.nombre,distrito=excluded.distrito,direccion=excluded.direccion RETURNING *',(u['id_usuario'],datos.nombre,datos.distrito,datos.direccion)).fetchone()

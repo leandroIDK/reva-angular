@@ -76,3 +76,13 @@ def test_no_autopujas_ni_pujas_vencidas():
 def test_stock_negativo_rechazado():
     with pytest.raises(ValidationError):
         Producto(titulo='Zapatos',descripcion='Producto de prueba',id_categoria=1,variantes=[{'precio':20,'stock':-1}])
+
+def test_consulta_documento_respeta_consentimiento(monkeypatch):
+    from reva_backend.apis import mercado
+    llamadas = []
+    monkeypatch.setattr(mercado, 'consultar_documento_externo', lambda tipo, numero: llamadas.append((tipo, numero)) or {'nombres': 'Prueba'})
+    with pytest.raises(HTTPException):
+        mercado.consultar_documento('dni', '12345678', False, {})
+    assert not llamadas
+    assert mercado.consultar_documento('dni', '12345678', True, {})['nombres'] == 'Prueba'
+    assert llamadas == [('dni', '12345678')]
